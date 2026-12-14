@@ -1,224 +1,33 @@
-# 🏠 Airbnb Price Prediction — Rio de Janeiro
+# Airbnb Rio | Estimativa da diária anunciada
 
-A complete Data Science and Machine Learning pipeline applied to the short-term rental real estate market in Rio de Janeiro.
+Projeto de regressão geoespacial para estimar o preço anunciado de imóveis inteiros e quartos privados no Rio de Janeiro. **Não estima preço efetivamente pago, ocupação, receita nem preço ótimo.**
 
-This project analyzes Airbnb listing data and builds predictive models capable of estimating the optimal nightly price based on property characteristics and geographic location.
+## Resultados reproduzidos
 
----
+Snapshot do Inside Airbnb, coletado de 26 a 28/09/2025. Dos 43.068 registros brutos, 30.123 passaram pela seleção de colunas, remoção de faltantes e pelo recorte fixo de preço (acima de R$ 30 e abaixo de R$ 3.000). A mediana nesse subconjunto é R$ 292. Usamos os dois tipos abaixo na avaliação:
 
-# 🔎 Project Overview
+| Tipo | Anúncios de teste | MAE, mediana por bairro | MAE, XGBoost | RMSE, XGBoost |
+| --- | ---: | ---: | ---: | ---: |
+| Casa ou apartamento inteiro | 5.172 | R$ 216,39 | R$ 140,45 | R$ 262,68 |
+| Quarto privado | 926 | R$ 140,36 | R$ 110,85 | R$ 211,44 |
 
-**Objective**
+Os dois modelos foram avaliados nos mesmos anúncios de teste de cada tipo. O relatório [evaluation.json](reports/evaluation.json) inclui RMSE da referência, contagem de anfitriões, versões e hash do arquivo. O ganho de MAE vale para este snapshot e este protocolo, não para safras futuras.
 
-Predict the optimal nightly Airbnb price using property features and geospatial data.
+## Metodologia
 
-**Dataset**
+- O [dicionário do Inside Airbnb](https://github.com/inside-airbnb/research-start-here/blob/main/docs/data-dictionary.md) especifica preço na moeda local. No Rio, o símbolo de dólar é um artefato do CSV. O pipeline remove o símbolo e o separador de milhares, sem fazer conversão cambial. Métricas e gráficos de versões antigas com conversão não são comparáveis ao novo benchmark.
+- Distâncias a praias e pontos de referência são determinísticas. A codificação de bairro é ajustada só no treino. O agrupamento espacial anterior, ajustado antes da divisão, não é usado.
+- Em cada tipo de acomodação, separamos cerca de 20% dos anfitriões para teste usando semente fixa. O mesmo anfitrião não aparece nos dois conjuntos do modelo. A referência é a mediana de treino por bairro, com a mediana do tipo quando o bairro não aparece no treino.
+- XGBoost usa hiperparâmetros fixos e ajusta o logaritmo do preço; as métricas usam a escala original em reais. O holdout separa anfitriões, não datas ou bairros. A amostra exclui anúncios com campos ausentes e extremos fora da faixa, e os resultados não representam todo o mercado.
 
-Inside Airbnb — Rio de Janeiro
+## Executar
 
-**Approach**
+Com Python 3.11 ou superior (benchmark reproduzido em 3.12):
 
-Geospatial feature engineering + XGBoost regression model.
-
-**Key Metric**
-
-MAE: 341.69 BRL
-
----
-
-# 🎯 Business Context
-
-Setting the right price for short-term rentals is a complex optimization problem.
-
-Prices that are too high reduce occupancy while prices that are too low reduce revenue.
-
-A predictive pricing system helps hosts define competitive pricing strategies and helps analysts understand how location impacts property value.
-
----
-
-# ⚙️ Data Pipeline
-
-Raw Data → ETL → Feature Engineering → Model Training → Evaluation
-
----
-
-# 🧹 Data Cleaning
-
-- Removed currency symbols
-- Converted prices to numeric
-- Converted USD to BRL
-- Removed missing values
-- Removed extreme outliers with IQR filtering
-
----
-
-# 🧠 Feature Engineering
-
-Geospatial features were created using the Haversine distance to important locations such as beaches and city landmarks.
-
-Latitude and longitude were also clustered using KMeans to identify spatial price patterns.
-
----
-
-# 📊 Exploratory Data Analysis
-
-## Room Type Distribution
-
-![Tipos de Imoveis](images/tipos_imoveis.png)
-
-## Price Distribution
-
-![Distribuição de preços](images/distribuicao_precos.png)
-
-## Geographic Price Map
-
-![Distribuição geografica](images/mapa_calor.png)
-
----
-
-# 🤖 Modeling Strategy
-
-Instead of training a single model, the project trains separate models for:
-
-- Entire homes/apartments
-- Private rooms
-
-This improves accuracy because different property types behave differently in the market.
-
----
-
-# 🧮 Model
-
-Model used: XGBoost Regressor
-
-Chosen due to strong performance on tabular data and ability to capture nonlinear relationships.
-
----
-
-## 🤖 Machine Learning Model
-
-To improve prediction accuracy, two separate models were trained based on property type:
-
-1️⃣ Entire Home / Apartment  
-2️⃣ Private Room
-
-This separation allows the model to learn different pricing dynamics for each type of property.
-
----
-
-# 🏠 Model 1 — Entire Home / Apartment
-
-### 📈 Model Performance
-
-MAE: **341.69 BRL**
-
-RMSE: **448.02 BRL**
-
-### Real vs Predicted Prices
-
-![Modelo Casa/Apartamento](images/preço_real_x_previsto_CsAptInt.png)
-
-### 🔍 Feature Importance
-
-Key features influencing predictions:
-
-- bathrooms
-- distance_to_beach
-- bedrooms
-- latitude
-- location_cluster
-
-![Importância das variáveis](images/variavel_mais_importante_ApCs_int.png)
-
----
-
-# 🛏 Model 2 — Private Room
-
-### 📈 Model Performance
-
-MAE: **337.22 BRL**
-
-RMSE: **477.35 BRL**
-
-### Real vs Predicted Prices
-
-![Modelo Quarto Privado](images/preço_real_x_previsto_QUARTO.png)
-
-### 🔍 Feature Importance
-
-Key features influencing predictions:
-
-- reviews_per_month
-- latitude
-- accommodates
-- distance_to_beach
-- location_cluster
-
-![Importância das variáveis](images/variavel_mais_importante_quarto_int.png)
-
----
-# 🧪 Example Prediction
-
-Bedrooms: 2
-
-Bathrooms: 1
-
-Distance to Beach: 0.8 km
-
-Location: Copacabana
-
-Predicted price: ≈ R$425 per night
-
----
-
-# 🗂 Project Structure
-
-```
-project
-│
-├── data
-│   ├── raw
-│   └── processed
-│
-├── src
-│   ├── etl.py
-│   ├── feature_engineering.py
-│   ├── train_model.py
-│
-├── notebooks
-│
-├── main.py
-│
-└── requirements.txt
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python main.py
 ```
 
----
-
-# 🛠 Tech Stack
-
-Python
-
-Libraries:
-
-- pandas
-- numpy
-- scikit-learn
-- xgboost
-- matplotlib
-- seaborn
-
----
-
-# 🚀 Future Improvements
-
-- SHAP explainability
-- hyperparameter optimization
-- deployment API
-- interactive dashboard
-
----
-
-# Conclusion
-
-This project demonstrates how machine learning and geospatial feature engineering can be used to predict Airbnb prices and analyze real estate markets.
-
+Por padrão usa o snapshot do Rio incluído no repositório e grava `reports/evaluation.json`. Use `--plots` para abrir gráficos exploratórios e de diagnóstico. `--data` aceita outro snapshot **do Rio** em formato `listings.csv.gz` e `--metrics` permite salvar o relatório em outro caminho. O modo padrão não consulta serviços externos. Dados: [Inside Airbnb](https://insideairbnb.com/get-the-data/).

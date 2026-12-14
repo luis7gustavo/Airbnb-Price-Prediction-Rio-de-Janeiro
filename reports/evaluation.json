@@ -1,0 +1,43 @@
+{
+  "source_sha256": "c02f97d432f9affcb9ccaf7cdceeb869ff27fbb24f4e48758b12508bfb43eea8",
+  "eligible_listings": 30123,
+  "median_eligible_brl": 292.0,
+  "target": "advertised nightly price in BRL",
+  "holdout": "20% of hosts within each room type, random_state=42",
+  "versions": {
+    "pandas": "2.2.3",
+    "sklearn": "1.8.0",
+    "numpy": "2.5.5",
+    "xgboost": "3.2.0"
+  },
+  "room_types": {
+    "Casa/Apartamento inteiro": {
+      "train_listings": 19791,
+      "test_listings": 5172,
+      "train_hosts": 12292,
+      "test_hosts": 3073,
+      "median_baseline": {
+        "mae_brl": 216.39,
+        "rmse_brl": 387.44
+      },
+      "xgboost": {
+        "mae_brl": 140.45,
+        "rmse_brl": 262.68
+      }
+    },
+    "Quarto privado": {
+      "train_listings": 3945,
+      "test_listings": 926,
+      "train_hosts": 2476,
+      "test_hosts": 620,
+      "median_baseline": {
+        "mae_brl": 140.36,
+        "rmse_brl": 252.35
+      },
+      "xgboost": {
+        "mae_brl": 110.85,
+        "rmse_brl": 211.44
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ def salvar_grafico(nome):
 # REAL VS PREVISTO
 # ------------------------------------------------
 
-def grafico_real_vs_previsto(preco_real, preco_previsto):
+def grafico_real_vs_previsto(preco_real, preco_previsto, suffix):
 
     plt.figure(figsize=(8,8))
 
@@ -34,12 +34,12 @@ def grafico_real_vs_previsto(preco_real, preco_previsto):
         color="red"
     )
 
-    plt.xlabel("Preço Real (R$)")
+    plt.xlabel("Preço Anunciado (R$)")
     plt.ylabel("Preço Previsto (R$)")
 
-    plt.title("Preço Real vs Preço Previsto")
+    plt.title("Preço Anunciado vs Preço Previsto")
 
-    salvar_grafico("preco_real_vs_previsto.png")
+    salvar_grafico(f"preco_anunciado_vs_previsto_{suffix}.png")
 
     plt.show()
 
@@ -48,7 +48,7 @@ def grafico_real_vs_previsto(preco_real, preco_previsto):
 # DISTRIBUIÇÃO DO ERRO
 # ------------------------------------------------
 
-def distribuicao_erro(preco_real, preco_previsto):
+def distribuicao_erro(preco_real, preco_previsto, suffix):
 
     erro = preco_previsto - preco_real
 
@@ -61,7 +61,7 @@ def distribuicao_erro(preco_real, preco_previsto):
     plt.xlabel("Erro (R$)")
     plt.ylabel("Quantidade")
 
-    salvar_grafico("distribuicao_erro_modelo.png")
+    salvar_grafico(f"distribuicao_erro_modelo_{suffix}.png")
 
     plt.show()
 
