@@ -3,18 +3,15 @@ from src.clean_data import clean_price
 from src.geo_features import create_geo_features
 from src.train_model import run_training
 
-from src.analysis import (
-    converter_preco_para_reais,
-    distribuicao_precos,
-    distribuicao_tipos_imovel,
-    preco_mediano_por_tipo,
-    bairros_mais_caros,
-    distribuicao_capacidade,
-    mapa_densidade_airbnb
-)
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Diárias anunciadas no Rio de Janeiro")
+    parser.add_argument("--data", default="listings.csv.gz")
+    parser.add_argument("--metrics", default="reports/evaluation.json")
+    parser.add_argument("--plots", action="store_true")
+    args = parser.parse_args()
 
     print("\n=========== PROJETO AIRBNB DATA SCIENCE ===========\n")
 
@@ -24,7 +21,7 @@ def main():
 
     print("Carregando dataset...\n")
 
-    df = load_dataset("listings.csv.gz")
+    df = load_dataset(args.data)
 
     print(f"Dataset carregado com {len(df)} registros\n")
 
@@ -33,6 +30,7 @@ def main():
     # --------------------------------------------------
 
     df = df[[
+        "host_id",
         "latitude",
         "longitude",
         "room_type",
@@ -102,14 +100,6 @@ def main():
     df = clean_price(df)
 
     # --------------------------------------------------
-    # 7. Converter moeda USD → BRL
-    # --------------------------------------------------
-
-    print("Convertendo moeda...\n")
-
-    df = converter_preco_para_reais(df)
-
-    # --------------------------------------------------
     # 8. Remover outliers
     # --------------------------------------------------
 
@@ -127,19 +117,28 @@ def main():
     # 10. ANÁLISE EXPLORATÓRIA
     # --------------------------------------------------
 
-    print("\nGerando gráficos de análise exploratória...\n")
+    if args.plots:
+        from src.analysis import (
+            distribuicao_precos,
+            distribuicao_tipos_imovel,
+            preco_mediano_por_tipo,
+            bairros_mais_caros,
+            distribuicao_capacidade,
+            mapa_densidade_airbnb
+        )
+        print("\nGerando gráficos de análise exploratória...\n")
 
-    distribuicao_precos(df)
+        distribuicao_precos(df)
 
-    distribuicao_tipos_imovel(df)
+        distribuicao_tipos_imovel(df)
 
-    preco_mediano_por_tipo(df)
+        preco_mediano_por_tipo(df)
 
-    bairros_mais_caros(df)
+        bairros_mais_caros(df)
 
-    distribuicao_capacidade(df)
+        distribuicao_capacidade(df)
 
-    mapa_densidade_airbnb(df)
+        mapa_densidade_airbnb(df)
 
     # --------------------------------------------------
     # 11. Treinar modelo
@@ -147,7 +146,7 @@ def main():
 
     print("\nTreinando modelo...\n")
 
-    run_training(df)
+    run_training(df, args.metrics, plots=args.plots, source=args.data)
 
     print("\n=========== PIPELINE FINALIZADO ===========\n")
 

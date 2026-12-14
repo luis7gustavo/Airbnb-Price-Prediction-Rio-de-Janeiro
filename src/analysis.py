@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
-import requests
 import os
 
 sns.set_theme(style="darkgrid")
@@ -18,32 +17,6 @@ def salvar_grafico(nome):
     plt.savefig(caminho, dpi=300, bbox_inches="tight")
 
     print(f"Gráfico salvo em: {caminho}")
-
-
-# ------------------------------------------------
-# CONVERSÃO USD → BRL
-# ------------------------------------------------
-
-def obter_taxa_dolar():
-
-    url = "https://open.er-api.com/v6/latest/USD"
-
-    response = requests.get(url)
-
-    data = response.json()
-
-    return data["rates"]["BRL"]
-
-
-def converter_preco_para_reais(df):
-
-    taxa = obter_taxa_dolar()
-
-    print(f"Taxa USD -> BRL: {taxa}")
-
-    df["preco_brl"] = df["price"] * taxa
-
-    return df
 
 
 # ------------------------------------------------
